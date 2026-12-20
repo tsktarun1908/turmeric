@@ -1,7 +1,7 @@
-{% extends "base.html" %}{% block title %}Quality Check · Erode Turmeric AI{% endblock %}{% block content %}
+{% extends "base.html" %}{% block title %}Quality Check · Turmeric AI{% endblock %}{% block content %}
 <div class="page-head"><span class="tag">MODULE 01</span><h1>Turmeric quality screening</h1><p>Upload a clear image in natural light. Image analysis is only a visual screening aid, not an official grade certificate.</p></div>
 <form class="panel form-grid" method="post" enctype="multipart/form-data"><label>Farmer name<input name="farmer_name" placeholder="Your name"></label><label>Turmeric variety<select name="variety"><option>Finger</option><option>Bulb</option></select></label>
-<label class="wide">Turmeric image (PNG/JPG/WEBP, max 5 MB)<input type="file" name="turmeric_image" accept="image/*" required></label>
+<label class="wide">Turmeric image (PNG/JPG/WEBP, max 4 MB)<input type="file" name="turmeric_image" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" required></label>
 <label>Curcumin % (optional, lab tested)<input type="number" name="curcumin" step="0.1" min="0" max="20" placeholder="e.g. 4.2"></label>
 <label>Moisture % (optional, measured)<input type="number" name="moisture" step="0.1" min="0" max="100" placeholder="e.g. 9.5"></label>
 <div class="wide"><button class="btn">Analyse turmeric →</button></div></form>

@@ -1,1 +1,7 @@
 .env
+.venv/
+__pycache__/
+*.pyc
+erode_turmeric_ai/turmeric.db
+erode_turmeric_ai/static/uploads/*
+!erode_turmeric_ai/static/uploads/.gitkeep

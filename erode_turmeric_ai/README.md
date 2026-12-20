@@ -1,4 +1,4 @@
-# Erode Turmeric AI Assistant
+# Turmeric AI Assistant
 
 A runnable Flask + SQLite student-project prototype for:
 - Turmeric image colour screening (simple heuristic; not certified grading)
@@ -12,9 +12,9 @@ A runnable Flask + SQLite student-project prototype for:
 - Internet only if you want to install packages or use Gemini API
 
 ## Run in Google Antigravity (Windows)
-1. Extract `erode_turmeric_ai.zip` to a folder.
+1. Extract `turmeric ai.zip` to a folder.
 2. Open Google Antigravity.
-3. Choose **New Project / Add Folder** and select the extracted `erode_turmeric_ai` folder.
+3. Choose **New Project / Add Folder** and select the extracted `turmeric ai` folder.
 4. Open the terminal in Antigravity (or use Windows PowerShell).
 5. Run:
 
