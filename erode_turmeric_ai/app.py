@@ -1,4 +1,6 @@
+import base64
 import csv
+import io
 import math
 import os
 import sqlite3
@@ -7,7 +9,11 @@ from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    def load_dotenv(*_args, **_kwargs):
+        return False
 from flask import Flask, flash, jsonify, redirect, render_template, request, send_from_directory, url_for
 from PIL import Image, ImageStat
 from werkzeug.utils import secure_filename
@@ -147,9 +153,20 @@ def visual_assessment(path):
     return grade, note, round(ratio * 100, 1)
 
 
+def make_preview_data_url(path, max_size=(640, 640)):
+    """Return a compact inline data URL so result previews never 404 across serverless instances."""
+    with Image.open(path) as raw:
+        preview = raw.convert("RGB")
+        preview.thumbnail(max_size)
+        buf = io.BytesIO()
+        preview.save(buf, format="JPEG", quality=82, optimize=True)
+    encoded = base64.b64encode(buf.getvalue()).decode("ascii")
+    return f"data:image/jpeg;base64,{encoded}"
+
+
 def get_market_rows():
     with closing(db()) as con:
-        return con.execute("SELECT * FROM market_prices ORDER BY market_date DESC LIMIT 30").fetchall()
+        return con.execute("SELECT * FROM market_prices ORDER BY market_date DESC, id DESC LIMIT 30").fetchall()
 
 
 def _solve_linear_system(matrix, rhs):
@@ -276,7 +293,7 @@ def index():
     with closing(db()) as con:
         total = con.execute("SELECT COUNT(*) FROM assessments").fetchone()[0]
         listings = con.execute("SELECT COUNT(*) FROM listings").fetchone()[0]
-        latest = con.execute("SELECT * FROM market_prices ORDER BY market_date DESC LIMIT 1").fetchone()
+        latest = con.execute("SELECT * FROM market_prices ORDER BY market_date DESC, id DESC LIMIT 1").fetchone()
         recent = con.execute("SELECT * FROM assessments ORDER BY id DESC LIMIT 5").fetchall()
     return render_template("index.html", total=total, listings=listings, latest=latest, recent=recent)
 
@@ -317,6 +334,7 @@ def assess():
         file.save(path)
         try:
             grade, note, yellow_pct = visual_assessment(path)
+            image_data_url = make_preview_data_url(path)
         except Exception:
             path.unlink(missing_ok=True)
             flash("Could not read that image. Please upload a clear image.", "error")
@@ -328,7 +346,7 @@ def assess():
                 0,
                 0,
                 0,
-                "Prediction unavailable. Check ML dependencies and dataset.",
+                "Prediction unavailable. Check dataset configuration.",
             )
         with closing(db()) as con:
             with con:
@@ -353,6 +371,7 @@ def assess():
             name=name,
             variety=variety,
             filename=filename,
+            image_data_url=image_data_url,
             grade=grade,
             note=note,
             yellow_pct=yellow_pct,
@@ -463,7 +482,7 @@ def chat():
     q = question.lower()
     if any(word in q for word in ["price", "விலை", "market"]):
         with closing(db()) as con:
-            r = con.execute("SELECT * FROM market_prices ORDER BY market_date DESC LIMIT 1").fetchone()
+            r = con.execute("SELECT * FROM market_prices ORDER BY market_date DESC, id DESC LIMIT 1").fetchone()
         if r:
             reply = (
                 f"Latest stored demo record: {r['market']} {r['variety']} modal price "
