@@ -1,15 +1,3 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/api/index"
-    }
-  ],
-  "functions": {
-    "api/index.py": {
-      "includeFiles": "{erode_turmeric_ai/templates/**,erode_turmeric_ai/static/**,erode_turmeric_ai/data/**}",
-      "excludeFiles": "{.env,.venv/**,erode_turmeric_ai/.env,erode_turmeric_ai/.venv/**,erode_turmeric_ai/turmeric.db,**/__pycache__/**,erode_turmeric_ai/static/uploads/*}"
-    }
-  }
+  "$schema": "https://openapi.vercel.sh/vercel.json"
 }

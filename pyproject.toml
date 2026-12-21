@@ -1,0 +1,2 @@
+[tool.vercel]
+entrypoint = "erode_turmeric_ai.app:app"
